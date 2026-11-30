@@ -62,9 +62,9 @@ LT Calculator is an original, futuristic scientific calculator inspired by the f
 
 The repository includes `.github/workflows/build-apk.yml`, which automatically runs on pushes/PRs to `main`/`master` (or manually via `workflow_dispatch`):
 
-1. Sets up JDK 17 and Android SDK on `ubuntu-latest`.
-2. Runs `./gradlew testDebugUnitTest`.
-3. Builds `./gradlew assembleDebug`.
+1. Sets up JDK 21, Android SDK 36, `debug.keystore`, and Gradle 9.3.1 on `ubuntu-latest`.
+2. Runs unit & Robolectric tests (`testDebugUnitTest`) and Android Lint (`lintDebug`).
+3. Builds `assembleDebug`.
 4. Uploads `app/build/outputs/apk/debug/app-debug.apk` as an artifact named **`LT-Calculator-Android-APK`**.
 
 ### Downloading the APK

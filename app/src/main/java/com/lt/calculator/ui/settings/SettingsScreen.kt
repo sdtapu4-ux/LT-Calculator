@@ -149,7 +149,7 @@ fun SettingsScreen(
                         color = colors.textPrimary
                     )
                     Text(
-                        "Developer: LT Tapu Sutradhar",
+                        androidx.compose.ui.res.stringResource(com.example.R.string.developer_credit),
                         style = MaterialTheme.typography.bodyMedium,
                         color = colors.accentCyan
                     )
