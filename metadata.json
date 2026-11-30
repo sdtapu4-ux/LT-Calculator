@@ -1,0 +1,6 @@
+{
+  "name": "LT Calculator",
+  "description": "Futuristic scientific calculator inspired by Casio fx-991EX ClassWiz with natural textbook mathematical display, matrix, vector, complex, base-N, statistics, equation, inequality, table, calculus modes, and offline persistence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
