@@ -178,6 +178,7 @@ class MathEngineUnitTests {
 
         assertEquals("101010", BaseNEngine.format(42L, NumberBase.BIN).replace(" ", "").trimStart('0'))
         assertEquals("2A", BaseNEngine.format(42L, NumberBase.HEX))
+        assertEquals(-5L, BaseNEngine.parse(BaseNEngine.format(-5L, NumberBase.HEX), NumberBase.HEX))
 
         val integral = CalculusEngine.integrate("x^2", 0.0, 3.0, AngleUnit.RAD)
         assertEquals(9.0, integral, 1e-6)

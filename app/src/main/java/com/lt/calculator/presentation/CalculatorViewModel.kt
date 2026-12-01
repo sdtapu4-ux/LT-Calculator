@@ -70,7 +70,7 @@ class CalculatorViewModel(
             it.copy(
                 isAlphaActive = !it.isAlphaActive,
                 isShiftActive = false,
-                statusBanner = null
+                statusBanner = if (it.isStoPending || it.isRclPending) it.statusBanner else null
             )
         }
     }

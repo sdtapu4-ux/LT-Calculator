@@ -524,9 +524,11 @@ private fun PortraitKeypad(
                             spec = spec,
                             isShift = uiState.isShiftActive,
                             isAlpha = uiState.isAlphaActive,
+                            isVarSelect = uiState.isStoPending || uiState.isRclPending,
                             reducedMotion = reducedMotion,
                             hapticEnabled = hapticEnabled,
                             onPlaySound = viewModel::playKeyFeedbackSound,
+                            onSelectVariable = viewModel::handleVariableKey,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
@@ -555,9 +557,11 @@ private fun PortraitKeypad(
                             spec = spec,
                             isShift = uiState.isShiftActive,
                             isAlpha = uiState.isAlphaActive,
+                            isVarSelect = uiState.isStoPending || uiState.isRclPending,
                             reducedMotion = reducedMotion,
                             hapticEnabled = hapticEnabled,
                             onPlaySound = viewModel::playKeyFeedbackSound,
+                            onSelectVariable = viewModel::handleVariableKey,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
@@ -613,9 +617,11 @@ private fun LandscapeKeypad(
                             spec = spec,
                             isShift = uiState.isShiftActive,
                             isAlpha = uiState.isAlphaActive,
+                            isVarSelect = uiState.isStoPending || uiState.isRclPending,
                             reducedMotion = reducedMotion,
                             hapticEnabled = hapticEnabled,
                             onPlaySound = viewModel::playKeyFeedbackSound,
+                            onSelectVariable = viewModel::handleVariableKey,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
@@ -643,9 +649,11 @@ private fun LandscapeKeypad(
                             spec = spec,
                             isShift = uiState.isShiftActive,
                             isAlpha = uiState.isAlphaActive,
+                            isVarSelect = uiState.isStoPending || uiState.isRclPending,
                             reducedMotion = reducedMotion,
                             hapticEnabled = hapticEnabled,
                             onPlaySound = viewModel::playKeyFeedbackSound,
+                            onSelectVariable = viewModel::handleVariableKey,
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
@@ -736,31 +744,36 @@ private fun CalculatorKeyButton(
     spec: SciKeySpec,
     isShift: Boolean,
     isAlpha: Boolean,
+    isVarSelect: Boolean,
     reducedMotion: Boolean,
     hapticEnabled: Boolean,
     onPlaySound: () -> Unit,
+    onSelectVariable: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = LocalLtColors.current
+    val isVarKey = isVarSelect && spec.alphaLabel in setOf("A", "B", "C", "D", "E", "F", "X", "Y", "M")
 
-    val container = when (spec.accentTint) {
-        KeyTint.SHIFT -> if (isShift) colors.shiftAccent.copy(alpha = 0.34f) else colors.shiftAccent.copy(alpha = 0.16f)
-        KeyTint.ALPHA -> if (isAlpha) colors.alphaAccent.copy(alpha = 0.34f) else colors.alphaAccent.copy(alpha = 0.16f)
-        KeyTint.MODE -> colors.accentPurple.copy(alpha = 0.18f)
-        KeyTint.DANGER -> colors.dangerAccent.copy(alpha = 0.22f)
-        KeyTint.OPERATOR -> colors.accentCyan.copy(alpha = 0.16f)
-        KeyTint.EQUALS -> colors.accentCyan
-        KeyTint.NUMERIC -> colors.glassKeyElevated
-        KeyTint.DEFAULT -> colors.glassKey
+    val container = when {
+        isVarKey -> colors.accentPurple.copy(alpha = 0.28f)
+        spec.accentTint == KeyTint.SHIFT -> if (isShift) colors.shiftAccent.copy(alpha = 0.34f) else colors.shiftAccent.copy(alpha = 0.16f)
+        spec.accentTint == KeyTint.ALPHA -> if (isAlpha) colors.alphaAccent.copy(alpha = 0.34f) else colors.alphaAccent.copy(alpha = 0.16f)
+        spec.accentTint == KeyTint.MODE -> colors.accentPurple.copy(alpha = 0.18f)
+        spec.accentTint == KeyTint.DANGER -> colors.dangerAccent.copy(alpha = 0.22f)
+        spec.accentTint == KeyTint.OPERATOR -> colors.accentCyan.copy(alpha = 0.16f)
+        spec.accentTint == KeyTint.EQUALS -> colors.accentCyan
+        spec.accentTint == KeyTint.NUMERIC -> colors.glassKeyElevated
+        else -> colors.glassKey
     }
 
-    val border = when (spec.accentTint) {
-        KeyTint.SHIFT -> colors.shiftAccent.copy(alpha = if (isShift) 0.9f else 0.45f)
-        KeyTint.ALPHA -> colors.alphaAccent.copy(alpha = if (isAlpha) 0.9f else 0.45f)
-        KeyTint.MODE -> colors.accentPurple.copy(alpha = 0.45f)
-        KeyTint.DANGER -> colors.dangerAccent.copy(alpha = 0.55f)
-        KeyTint.OPERATOR -> colors.accentCyan.copy(alpha = 0.45f)
-        KeyTint.EQUALS -> colors.highlight
+    val border = when {
+        isVarKey -> colors.alphaAccent.copy(alpha = 0.85f)
+        spec.accentTint == KeyTint.SHIFT -> colors.shiftAccent.copy(alpha = if (isShift) 0.9f else 0.45f)
+        spec.accentTint == KeyTint.ALPHA -> colors.alphaAccent.copy(alpha = if (isAlpha) 0.9f else 0.45f)
+        spec.accentTint == KeyTint.MODE -> colors.accentPurple.copy(alpha = 0.45f)
+        spec.accentTint == KeyTint.DANGER -> colors.dangerAccent.copy(alpha = 0.55f)
+        spec.accentTint == KeyTint.OPERATOR -> colors.accentCyan.copy(alpha = 0.45f)
+        spec.accentTint == KeyTint.EQUALS -> colors.highlight
         else -> colors.glassBorder
     }
 
@@ -776,6 +789,7 @@ private fun CalculatorKeyButton(
     GlassKeySurface(
         onClick = {
             when {
+                isVarKey -> onSelectVariable(spec.alphaLabel)
                 isShift && spec.onShift != null -> spec.onShift.invoke()
                 isAlpha && spec.onAlpha != null -> spec.onAlpha.invoke()
                 else -> spec.onPrimary()

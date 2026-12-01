@@ -87,9 +87,17 @@ enum class NumberBase(val radix: Int, val label: String) {
 
 object BaseNEngine {
     fun parse(input: String, base: NumberBase): Long {
-        val trimmed = input.trim().uppercase()
+        val trimmed = input.trim().replace(" ", "").uppercase()
         require(trimmed.isNotEmpty()) { "Empty input" }
-        return trimmed.toLong(base.radix)
+        return if (base == NumberBase.DEC) {
+            trimmed.toLong(10)
+        } else {
+            if (trimmed.startsWith("-")) {
+                -java.lang.Long.parseUnsignedLong(trimmed.drop(1), base.radix)
+            } else {
+                java.lang.Long.parseUnsignedLong(trimmed, base.radix)
+            }
+        }
     }
 
     fun format(value: Long, base: NumberBase): String {

@@ -30,11 +30,19 @@ jobs:
           yes | "$SDK_MANAGER" --licenses > /dev/null 2>&1 || true
           "$SDK_MANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - name: Decode Debug Keystore
+      - name: Prepare Debug Keystore
         run: |
-          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
+          if [ ! -f debug.keystore ]; then
+            if [ -f debug.keystore.base64 ]; then
+              tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore
+            else
+              keytool -genkey -v -keystore debug.keystore \
+                -storepass android -alias androiddebugkey -keypass android \
+                -keyalg RSA -keysize 2048 -validity 10000 \
+                -dname "CN=Android Debug,O=Android,C=US"
+            fi
           fi
+          keytool -list -keystore debug.keystore -storepass android
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -50,28 +58,31 @@ jobs:
             gradle --version
           fi
 
+      - name: Build Debug APK
+        run: |
+          GRADLE_ARGS="--no-daemon --no-configuration-cache --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3072m -Djava.awt.headless=true --stacktrace"
+          if [ -f ./gradlew ]; then
+            ./gradlew assembleDebug $GRADLE_ARGS
+          else
+            gradle assembleDebug $GRADLE_ARGS
+          fi
+
       - name: Run Unit and Robolectric Tests
         run: |
+          GRADLE_ARGS="--no-daemon --no-configuration-cache --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3072m -Djava.awt.headless=true --stacktrace"
           if [ -f ./gradlew ]; then
-            ./gradlew testDebugUnitTest --stacktrace
+            ./gradlew testDebugUnitTest $GRADLE_ARGS
           else
-            gradle testDebugUnitTest --stacktrace
+            gradle testDebugUnitTest $GRADLE_ARGS
           fi
 
       - name: Run Android Lint
         run: |
+          GRADLE_ARGS="--no-daemon --no-configuration-cache --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3072m -Djava.awt.headless=true --stacktrace"
           if [ -f ./gradlew ]; then
-            ./gradlew lintDebug --stacktrace
+            ./gradlew lintDebug $GRADLE_ARGS
           else
-            gradle lintDebug --stacktrace
-          fi
-
-      - name: Build Debug APK
-        run: |
-          if [ -f ./gradlew ]; then
-            ./gradlew assembleDebug --stacktrace
-          else
-            gradle assembleDebug --stacktrace
+            gradle lintDebug $GRADLE_ARGS
           fi
 
       - name: Verify APK Exists
